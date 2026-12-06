@@ -36,6 +36,7 @@ const REQUIRED_FILES = [
   ".github/workflows/ci.yml",
   "colab/H_gph_CGP_Studio_Colab_Deploy.ipynb",
   "scripts/colab-bootstrap.sh",
+  "scripts/colab_launcher.py",
   "scripts/verify-repo.mjs",
   "src/App.tsx",
   "src/main.tsx",

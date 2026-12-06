@@ -29,7 +29,8 @@ Deterministic full-stack workspace for **Gazi Pollob Hussain's Contextual Genera
 ├── public/
 │   └── assets/aistudio/          # Companion Python CGP FastAPI & Pytest reference modules
 ├── scripts/
-│   ├── colab-bootstrap.sh        # Deterministic Linux / Colab install, build, and launch script
+│   ├── colab-bootstrap.sh        # Auto-installs Node 22 (>=22.18.0), builds, verifies, and launches
+│   ├── colab_launcher.py         # Zero-config Colab runner after `!git clone`
 │   └── verify-repo.mjs           # Deterministic SHA-256 manifest & contract verifier
 ├── security_spec.md
 ├── server.ts                     # Express + Vite SSR/production Node 22 entry point (port 3000)
@@ -69,18 +70,27 @@ Deterministic full-stack workspace for **Gazi Pollob Hussain's Contextual Genera
 
 ## Google Colab Deployment
 
-1. Open `colab/H_gph_CGP_Studio_Colab_Deploy.ipynb` in Google Colab.
-2. Optionally store `GEMINI_API_KEY` in **Colab Secrets** (or enter it securely when prompted in Cell 3).
-3. Run Cells 1–5 in order:
-   - Installs/verifies Node.js 22 LTS (`>=22.18.0`) so `node server.ts` runs natively.
-   - Runs `bash scripts/colab-bootstrap.sh --build-only` (`npm ci`, `npm run lint`, `npm run build`, `node scripts/verify-repo.mjs --built`).
-   - Launches `NODE_ENV=production PORT=3000 node server.ts` and opens the live app via Colab's kernel port proxy (`google.colab.kernel.proxyPort(3000)`).
+### Option 1 — Two-Line Clone & Auto-Run (Any Colab Notebook)
 
-Alternatively, from a Colab shell cell inside the repository root:
+Paste and run this cell in Google Colab (add `GEMINI_API_KEY` in **Colab Secrets** if using live Gemini routes):
+
+```python
+!git clone https://github.com/primetechsecuritysolution-glitch/H_gph-CGP-Studio.git
+%run H_gph-CGP-Studio/scripts/colab_launcher.py
+```
+
+### Option 2 — Direct Notebook Launch
+
+Open `colab/H_gph_CGP_Studio_Colab_Deploy.ipynb` directly in Google Colab and click **Runtime → Run all**:
+
+- Direct Colab link: `https://colab.research.google.com/github/primetechsecuritysolution-glitch/H_gph-CGP-Studio/blob/main/colab/H_gph_CGP_Studio_Colab_Deploy.ipynb`
+- Automatically clones `https://github.com/primetechsecuritysolution-glitch/H_gph-CGP-Studio.git`, installs Node.js 22 LTS (`>=22.18.0`), runs `npm ci`, builds Vite, launches `node server.ts` on port `3000`, and opens the live app inside Colab.
+
+### Option 3 — Pure Shell Bootstrap
 
 ```bash
-export GEMINI_API_KEY="your-key"
-bash scripts/colab-bootstrap.sh
+!git clone https://github.com/primetechsecuritysolution-glitch/H_gph-CGP-Studio.git
+!GEMINI_API_KEY="your-key" bash H_gph-CGP-Studio/scripts/colab-bootstrap.sh
 ```
 
 ## Deterministic Local & Container Commands
