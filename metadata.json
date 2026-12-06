@@ -1,0 +1,8 @@
+{
+  "name": "H_gph CGP Studio",
+  "description": "End-to-end encrypted dark-mode dashboard for the H_gph(θ) Contextual Generative Protocol, spectral Hessian decomposition, differential ODE solving, and multi-language Gemini Search Grounding.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

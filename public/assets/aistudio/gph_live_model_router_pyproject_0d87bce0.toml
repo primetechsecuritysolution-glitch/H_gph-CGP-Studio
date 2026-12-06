@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gph-live-model-router"
+version = "1.0.0"
+description = "Single IP Preserved Live Model Router & Fallback Adapter Framework governed under Gazi Pollob Hussain IP Governance."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary - Intellectual Property Exclusively Reserved by Gazi Pollob Hussain" }
+authors = [
+    { name = "Gazi Pollob Hussain", email = "aikovenv@gmail.com" },
+    { name = "Gazi Pollob Hussain", email = "ownitbyme@gmail.com" },
+    { name = "Gazi Pollob Hussain", email = "getsetgo2me@gmail.com" }
+]
+maintainers = [
+    { name = "Gazi Pollob Hussain", email = "aikovenv@gmail.com" }
+]
+keywords = [
+    "gazi-pollob-hussain",
+    "live-model-router",
+    "fallback-adapter",
+    "ai-governance",
+    "cryptographic-provenance"
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: Other/Proprietary License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules"
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0"
+]
+
+[tool.gph_governance]
+ip_holder = "Gazi Pollob Hussain"
+protocol_signature = "H_gph(θ)::LIVE-MODEL-ROUTER"
+author_emails = ["aikovenv@gmail.com", "ownitbyme@gmail.com", "getsetgo2me@gmail.com"]
+author_phones = ["+8801974309970", "+8801751505904"]
+authority_feature_level = "ENTERPRISE_PRODUCTION"
+strict_provenance_enforcement = true
+sha256_audit_logging = true
+
+[tool.setuptools.packages.find]
+where = ["."]

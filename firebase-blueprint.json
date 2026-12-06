@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "UserVaultConfig": {
+      "title": "UserVaultConfig",
+      "description": "End-to-end encrypted vault key derivation metadata owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the vault owner.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["ephemeral", "passphrase"],
+          "description": "Key derivation mode."
+        },
+        "saltBase64": {
+          "type": "string",
+          "description": "PBKDF2 128-bit salt in Base64.",
+          "maxLength": 128
+        },
+        "verifierHash": {
+          "type": "string",
+          "description": "SHA-256 verification digest of derived verifier bytes.",
+          "maxLength": 128
+        },
+        "fingerprint": {
+          "type": "string",
+          "description": "16-char key fingerprint.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "iterations": {
+          "type": "number",
+          "description": "PBKDF2 iteration count."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when vault config was last updated."
+        }
+      },
+      "required": ["ownerUid", "mode", "fingerprint", "iterations", "updatedAt"]
+    },
+    "EncryptedExecutionRecord": {
+      "title": "EncryptedExecutionRecord",
+      "description": "AES-256-GCM encrypted CGP execution record synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the record owner.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "algorithm": {
+          "type": "string",
+          "enum": ["AES-256-GCM"],
+          "description": "Client-side authenticated encryption algorithm."
+        },
+        "ivBase64": {
+          "type": "string",
+          "description": "96-bit initialization vector in Base64.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "ciphertextBase64": {
+          "type": "string",
+          "description": "AES-256-GCM encrypted payload envelope in Base64.",
+          "minLength": 1,
+          "maxLength": 150000
+        },
+        "regimeHint": {
+          "type": "string",
+          "enum": ["strictly_convex", "non_convex", "custom"],
+          "description": "Manifold convexity classification for filtering."
+        },
+        "equationMode": {
+          "type": "string",
+          "enum": ["linear_differential_cgp", "non_linear_differential_cgp"],
+          "description": "Differential solver mode used."
+        },
+        "provenanceSha256": {
+          "type": "string",
+          "description": "SHA-256 provenance digest.",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of record creation."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "algorithm",
+        "ivBase64",
+        "ciphertextBase64",
+        "regimeHint",
+        "equationMode",
+        "provenanceSha256",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/vault/{configId}": {
+      "schema": { "$ref": "#/entities/UserVaultConfig" },
+      "description": "Private user vault key derivation metadata (no plaintext keys stored)."
+    },
+    "/users/{userId}/records/{recordId}": {
+      "schema": { "$ref": "#/entities/EncryptedExecutionRecord" },
+      "description": "Per-user AES-256-GCM encrypted CGP execution records."
+    }
+  }
+}

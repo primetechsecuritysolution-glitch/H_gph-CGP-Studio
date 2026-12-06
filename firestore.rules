@@ -1,0 +1,133 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidVaultConfig(data, userId) {
+      return data.keys().hasAll(['ownerUid', 'mode', 'fingerprint', 'iterations', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'mode', 'saltBase64', 'verifierHash', 'fingerprint', 'iterations', 'updatedAt'])
+        && data.ownerUid is string
+        && data.ownerUid == userId
+        && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.mode is string
+        && data.mode in ['ephemeral', 'passphrase']
+        && data.fingerprint is string
+        && data.fingerprint.size() >= 1 && data.fingerprint.size() <= 64
+        && data.iterations is int
+        && data.iterations >= 0 && data.iterations <= 1000000
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time
+        && (!('saltBase64' in data) || (data.saltBase64 is string && data.saltBase64.size() <= 128))
+        && (!('verifierHash' in data) || (data.verifierHash is string && data.verifierHash.size() <= 128));
+    }
+
+    function isValidExecutionRecord(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'algorithm',
+          'ivBase64',
+          'ciphertextBase64',
+          'regimeHint',
+          'equationMode',
+          'provenanceSha256',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'algorithm',
+          'ivBase64',
+          'ciphertextBase64',
+          'regimeHint',
+          'equationMode',
+          'provenanceSha256',
+          'createdAt'
+        ])
+        && data.ownerUid is string
+        && data.ownerUid == userId
+        && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.algorithm is string
+        && data.algorithm == 'AES-256-GCM'
+        && data.ivBase64 is string
+        && data.ivBase64.size() >= 1 && data.ivBase64.size() <= 64
+        && data.ciphertextBase64 is string
+        && data.ciphertextBase64.size() >= 1 && data.ciphertextBase64.size() <= 150000
+        && data.regimeHint is string
+        && data.regimeHint in ['strictly_convex', 'non_convex', 'custom']
+        && data.equationMode is string
+        && data.equationMode in ['linear_differential_cgp', 'non_linear_differential_cgp']
+        && data.provenanceSha256 is string
+        && data.provenanceSha256.size() == 64
+        && data.provenanceSha256.matches('^[a-f0-9]{64}$')
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId}/vault/{configId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(configId) && configId == 'config';
+      allow list: if isVerifiedOwner(userId) && existing().ownerUid == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(configId)
+        && configId == 'config'
+        && isValidVaultConfig(incoming(), userId);
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(configId)
+        && configId == 'config'
+        && isValidVaultConfig(incoming(), userId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'mode',
+          'saltBase64',
+          'verifierHash',
+          'fingerprint',
+          'iterations',
+          'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(configId) && configId == 'config';
+    }
+
+    match /users/{userId}/records/{recordId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(recordId);
+      allow list: if isVerifiedOwner(userId) && existing().ownerUid == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(recordId)
+        && isValidExecutionRecord(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(recordId)
+        && isValidExecutionRecord(incoming(), userId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ivBase64',
+          'ciphertextBase64',
+          'regimeHint'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(recordId);
+    }
+  }
+}

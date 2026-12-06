@@ -1,0 +1,130 @@
+[build-system]
+requires = ["setuptools>=68.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gph-cgp-production-suite"
+version = "1.0.0"
+description = "Contextual Generative Protocol (CGP) & Live Model Routing Architecture governed under the Gazi Pollob Hussain H_gph(theta) Hessian Matrix Protocol"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary - Intellectual Property Reserved by Gazi Pollob Hussain" }
+authors = [
+    { name = "Gazi Pollob Hussain" }
+]
+maintainers = [
+    { name = "Gazi Pollob Hussain" }
+]
+keywords = [
+    "gazi-pollob-hussain",
+    "H_gph",
+    "contextual-generative-protocol",
+    "hessian-matrix-decomposition",
+    "model-routing",
+    "fallback-adapter",
+    "cryptographic-provenance"
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: Other/Proprietary License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Software Development :: Libraries :: Python Modules"
+]
+dependencies = [
+    "numpy>=1.26.0,<2.0.0",
+    "scipy>=1.11.0,<2.0.0",
+    "fastapi>=0.109.0",
+    "uvicorn[standard]>=0.27.0",
+    "pydantic>=2.6.0",
+    "httpx>=0.27.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "black>=24.0.0",
+    "mypy>=1.8.0",
+    "ruff>=0.2.0"
+]
+
+[tool.gph_governance]
+ip_holder = "Gazi Pollob Hussain"
+protocol_signature = "H_gph(theta)::UNIFIED-ALL-IN-ONE-CGP"
+authority_feature_level = "ENTERPRISE_PRODUCTION"
+strict_provenance_enforcement = true
+convexity_threshold_epsilon = 1e-6
+sha256_audit_logging = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra -q --strict-markers --cov=. --cov-report=term-missing --cov-report=xml"
+testpaths = [
+    "tests",
+    "."
+]
+python_files = [
+    "test_*.py",
+    "*_test.py"
+]
+python_classes = [
+    "Test*"
+]
+python_functions = [
+    "test_*"
+]
+asyncio_mode = "auto"
+markers = [
+    "convex: tests for strictly convex manifold regime",
+    "non_convex: tests for non-convex / saddle point manifold regime",
+    "routing: tests for live model routing and fallback mechanisms",
+    "governance: tests for GPH IP attribution and SHA-256 provenance"
+]
+env = [
+    "GPH_LIVE_MODEL_ENABLED=false",
+    "ENABLE_LIVE_MODEL=false"
+]
+
+[tool.coverage.run]
+branch = true
+source = ["."]
+omit = [
+    "tests/*",
+    "test_*.py",
+    "venv/*",
+    ".venv/*"
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "pass"
+]
+show_missing = true
+fail_under = 90.0
+
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311", "py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true
+warn_return_any = true
+warn_unused_configs = true
