@@ -2,13 +2,16 @@
 """Zero-config Google Colab / local launcher for H_gph CGP Studio.
 
 Usage right after cloning:
-    !git clone https://github.com/primetechsecuritysolution-glitch/H_gph-CGP-Studio.git
-    %run H_gph-CGP-Studio/scripts/colab_launcher.py
+    !rm -rf /content/H_gph-CGP-Studio
+    !git clone https://github.com/primetechsecuritysolution-glitch/H_gph-CGP-Studio.git /content/H_gph-CGP-Studio
+    %run /content/H_gph-CGP-Studio/scripts/colab_launcher.py
 """
 
 from __future__ import annotations
 
+import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -31,17 +34,28 @@ def load_gemini_key() -> str:
             return secret
     except Exception:
         pass
+    dot_env = ROOT_DIR / ".env"
+    if dot_env.exists():
+        try:
+            for line in dot_env.read_text(encoding="utf-8").splitlines():
+                match = re.match(r'^\s*GEMINI_API_KEY\s*=\s*(.+?)\s*$', line)
+                if match:
+                    raw = match.group(1).strip().strip('"').strip("'")
+                    if raw and raw != "MY_GEMINI_API_KEY":
+                        return raw
+        except Exception:
+            pass
     return ""
 
 
 def write_env_file(api_key: str, port: int) -> None:
     lines = [f"PORT={port}", "NODE_ENV=production"]
     if api_key:
-        lines.append(f'GEMINI_API_KEY="{api_key}"')
+        lines.append(f"GEMINI_API_KEY={json.dumps(api_key)}")
     (ROOT_DIR / ".env").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def stop_existing_port_listener(port: int) -> None:
+def stop_existing_server() -> None:
     pid_file = Path("/tmp/hgph-server.pid")
     if pid_file.exists():
         try:
@@ -54,9 +68,21 @@ def stop_existing_port_listener(port: int) -> None:
             pid_file.unlink()
         except Exception:
             pass
+    try:
+        subprocess.run(["pkill", "-f", "node server.ts"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.3)
+    except Exception:
+        pass
 
 
 def main() -> None:
+    required_bootstrap = ROOT_DIR / "scripts" / "colab-bootstrap.sh"
+    required_server = ROOT_DIR / "server.ts"
+    if not required_bootstrap.exists() or not required_server.exists():
+        raise FileNotFoundError(
+            f"Incomplete repository in {ROOT_DIR}. Ensure all repository files are pushed before launching."
+        )
+
     os.chdir(ROOT_DIR)
     port = int(os.environ.get("PORT", "3000"))
     api_key = load_gemini_key()
@@ -73,12 +99,12 @@ def main() -> None:
     )
 
     subprocess.run(
-        ["bash", str(ROOT_DIR / "scripts" / "colab-bootstrap.sh"), "--build-only"],
+        ["bash", str(required_bootstrap), "--build-only"],
         check=True,
         env=env,
     )
 
-    stop_existing_port_listener(port)
+    stop_existing_server()
 
     log_path = Path("/tmp/hgph-server.log")
     log_handle = log_path.open("a", encoding="utf-8")
